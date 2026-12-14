@@ -1,7 +1,7 @@
 # Configuração local (túneis, segredos) fica no .env.local, fora do git.
 ENV_LOCAL = set -a; . ./.env.local; set +a
 
-.PHONY: help dev build rascunhos rascunhos\:on rascunhos\:off bot-deploy bot-logs bot-secrets bot-webhook bot-watermark watermark scout scout\:on scout\:off scout\:log
+.PHONY: help dev build rascunhos rascunhos\:on rascunhos\:off bot-deploy bot-logs bot-secrets bot-webhook bot-watermark watermark scout scout\:on scout\:off scout\:log revisar validar
 
 help: ## Lista os comandos
 	@grep -E '^[a-z][a-z\\:-]*:.*##' $(MAKEFILE_LIST) | sed 's/\\:/:/' | awk -F':? ?## ' '{sub(/:$$/, "", $$1); printf "  %-15s %s\n", $$1, $$2}'
@@ -72,3 +72,8 @@ scout\:off: ## Desliga o agendamento do caçador de memes
 scout\:log: ## Acompanha o log mais recente do caçador de memes (.scout/logs/)
 	@f=$$(ls -t .scout/logs/2*.log 2>/dev/null | head -1); test -n "$$f" || { echo "sem log ainda"; exit 1; }; echo "$$f"; tail -n 80 -f "$$f"
 
+revisar: ## Página dos rascunhos sem Hugo (rascunhos/server.mjs, DRAFTS_DIR do env ou rascunhos/.env); DRY_RUN=1 só simula
+	@node rascunhos/server.mjs
+
+validar: ## Confere os rascunhos de DRAFTS_DIR (front matter, campos, imagem e dimensões) e testa o SigV4
+	@node rascunhos/validate.mjs && node --test rascunhos/ 2>&1 | grep -E '^ℹ (pass|fail)'

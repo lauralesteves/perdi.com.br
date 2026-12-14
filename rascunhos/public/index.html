@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Rascunhos · perdi</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="lp-header">
+    <div class="lp-wrap lp-header__in">
+      <a class="lp-logo" href="/">perdi<span>.</span></a>
+      <span class="lp-header__tag">rascunhos</span>
+      <button class="lp-icon-btn" type="button" data-theme-toggle aria-label="Trocar tema">
+        <span class="lp-only-dark" aria-hidden="true">☀️</span><span class="lp-only-light" aria-hidden="true">🌙</span>
+      </button>
+    </div>
+  </header>
+  <main class="lp-main">
+    <div class="lp-wrap lp-rasc">
+      <header class="lp-pagehead">
+        <h1>Rascunhos</h1>
+        <p class="lp-rasc__count" data-count>carregando…</p>
+      </header>
+      <p class="lp-rasc__dry" data-dry hidden>DRY_RUN ligado: aprovar só simula (nada vai pro R2 nem pro GitHub, nada é apagado).</p>
+      <p class="lp-rasc__msg" data-msg role="status" aria-live="polite" hidden></p>
+      <div class="lp-masonry" data-list></div>
+      <div class="lp-empty" data-empty hidden>
+        <span class="lp-empty__icon" aria-hidden="true">✨</span>
+        <h2 class="lp-empty__title">nenhum rascunho, tudo limpo</h2>
+      </div>
+    </div>
+  </main>
+  <template data-card>
+    <article class="lp-card lp-rasc__card">
+      <a class="lp-card__media" target="_blank" rel="noopener"><span class="lp-badge" hidden></span></a>
+      <div class="lp-card__body">
+        <h3 class="lp-card__title"></h3>
+        <p class="lp-rasc__tags"></p>
+        <ul class="lp-rasc__problems"></ul>
+        <div class="lp-meta">
+          <time></time>
+          <span class="lp-rasc__actions">
+            <button class="lp-chip lp-rasc__ok" type="button" data-action="aprovar">aprovar</button>
+            <button class="lp-chip lp-rasc__del" type="button" data-action="deletar">deletar</button>
+          </span>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

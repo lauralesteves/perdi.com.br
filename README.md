@@ -71,6 +71,29 @@ height: 270
 
 URL: `/<nome-do-arquivo>/`, sem ano. O bot garante que o slug é único entre todos os anos.
 
+## Caçador de memes
+
+`scripts/scout.sh` roda o Claude Code sem interface (`claude -p`, na assinatura logada, sem chave de API): o
+haiku segue `.scout/sweep.md`, acha memes novos e cria rascunhos `content/memes/AAAA/rascunho-*.md`; se algum
+tiver `traduzir: true`, o opus segue `.scout/translate.md` e redesenha o texto da imagem em pt-BR. As
+permissões são uma lista fechada (`--permission-mode dontAsk`): o que não está nela é negado e aparece no log
+como `NEGADO`. Quando surgem rascunhos novos, chega uma notificação do macOS; a revisão é em `/rascunhos/`.
+
+```sh
+make scout       # roda uma vez agora, em primeiro plano
+make scout:on    # agenda a cada 3 h (launchd, ~/Library/LaunchAgents/br.com.perdi.scout.plist)
+make scout:off   # desliga o agendamento
+make scout:log   # acompanha o log mais recente
+```
+
+A pasta `.scout/` fica fora do git: briefs, lista de memes já vistos (`seen.txt`), temporários e logs
+(`.scout/logs/AAAA-MM-DD.log`, guardados por 14 dias). Uma rodada nunca começa se outra ainda estiver rodando.
+
+Com `DRAFTS_DIR` (env ou `rascunhos/.env`), os rascunhos vão pra essa pasta em vez do repo, e a revisão é na
+página sem Hugo de `rascunhos/server.mjs` (`make revisar`, com `DRY_RUN=1` pra só simular): **aprovar** sobe a
+mídia pro R2 e faz o commit do post na `main` pelo GitHub App; **deletar** manda pra `DRAFTS_DIR/.trash/`. A
+checagem dos rascunhos é `make validar`. É assim que roda no Raspberry Pi; a instalação lá fica documentada no repositório privado do servidor.
+
 ## Setup (uma vez)
 
 1. **R2:** criar o bucket `perdi-media` e ligar o domínio público `media.perdi.com.br` nele; criar o bucket
