@@ -1,0 +1,39 @@
+name = "perdi-bot"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "bot.perdi.com.br", custom_domain = true }]
+
+[vars]
+GITHUB_REPO = "lauralesteves/perdi.com.br"
+GITHUB_BRANCH = "main"
+MEDIA_BASE_URL = "https://media.perdi.com.br"
+SITE_URL = "https://perdi.com.br"
+# Origins allowed to post the contact form
+CONTACT_ORIGINS = "https://perdi.com.br,http://localhost:1313,http://localhost:1616"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "perdi-media"
+
+# Untouched uploads (before the watermark). Never public.
+[[r2_buckets]]
+binding = "ORIGINALS"
+bucket_name = "perdi-originals"
+
+# Watermark: draws R2 brand/watermark.png (make bot-watermark) on still images
+[images]
+binding = "IMAGES"
+
+[observability]
+enabled = true
+
+# Secrets (never in this file):
+#   npx wrangler secret put TELEGRAM_TOKEN     # from @BotFather
+#   npx wrangler secret put TELEGRAM_SECRET    # random string, also sent to setWebhook
+#   npx wrangler secret put GITHUB_APP_ID               # GitHub App (Contents read/write, installed only on this repo)
+#   npx wrangler secret put GITHUB_APP_INSTALLATION_ID  # number at the end of the app's installation URL
+#   npx wrangler secret put GITHUB_APP_PRIVATE_KEY      # PKCS#8 DER as one-line base64 (convert locally):
+#     openssl pkcs8 -topk8 -nocrypt -in key.pem -outform DER | base64 | tr -d '\n'
+#   npx wrangler secret put ALLOWED_CHAT_IDS   # comma-separated; send /id to the bot to find yours (the first one gets contact messages)
+#   npx wrangler secret put TURNSTILE_SECRET   # optional: Cloudflare Turnstile on the contact form
