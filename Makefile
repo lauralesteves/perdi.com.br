@@ -38,7 +38,7 @@ bot-logs: ## Acompanha os logs do bot
 bot-secrets: ## Manda os segredos do .env.local pro Worker
 	@$(ENV_LOCAL); cd bot && for v in TELEGRAM_TOKEN TELEGRAM_SECRET ALLOWED_CHAT_IDS TURNSTILE_SECRET \
 		GITHUB_APP_ID GITHUB_APP_INSTALLATION_ID GITHUB_APP_PRIVATE_KEY; do \
-		val=$$(printenv $$v); test -n "$$val" || { echo "$$v vazio no .env.local"; exit 1; }; \
+		val=$$(printenv $$v); test -n "$$val" || { echo "pulei $$v (vazio no .env.local)"; continue; }; \
 		printf '%s' "$$val" | npx wrangler secret put $$v >/dev/null && echo "ok $$v"; done
 
 bot-webhook: ## Aponta o webhook do Telegram pro bot (https://bot.perdi.com.br/telegram)
