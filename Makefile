@@ -1,7 +1,7 @@
 # Configuração local (túneis, segredos) fica no .env.local, fora do git.
 ENV_LOCAL = set -a; . ./.env.local; set +a
 
-.PHONY: help dev build rascunhos rascunhos\:on rascunhos\:off bot-deploy bot-logs bot-secrets bot-webhook bot-watermark watermark
+.PHONY: help dev build rascunhos rascunhos\:on rascunhos\:off bot-deploy bot-logs bot-secrets bot-webhook bot-watermark watermark scout scout\:on scout\:off scout\:log
 
 help: ## Lista os comandos
 	@grep -E '^[a-z][a-z\\:-]*:.*##' $(MAKEFILE_LIST) | sed 's/\\:/:/' | awk -F':? ?## ' '{sub(/:$$/, "", $$1); printf "  %-15s %s\n", $$1, $$2}'
@@ -55,3 +55,20 @@ bot-watermark: ## Sobe o logo da marca d'água pro R2 (o bot lê de lá)
 # Uso: make watermark IN=meme.jpg OUT=meme-perdi.jpg
 watermark: ## Aplica a marca d'água numa imagem local (gif fica sem)
 	@scripts/watermark.sh "$(IN)" "$(OUT)"
+
+SCOUT_PLIST = $(HOME)/Library/LaunchAgents/br.com.perdi.scout.plist
+
+scout: ## Roda o caçador de memes uma vez agora (claude -p), em primeiro plano; rascunhos em content/memes/
+	@scripts/scout.sh
+
+scout\:on: ## Agenda o caçador de memes a cada 3 h (launchd, :17 de 0h, 3h, ..., 21h)
+	@test -f $(SCOUT_PLIST) || { echo "faltou $(SCOUT_PLIST)"; exit 1; }
+	@launchctl bootstrap gui/$$(id -u) $(SCOUT_PLIST) 2>/dev/null || { launchctl print gui/$$(id -u)/br.com.perdi.scout >/dev/null 2>&1 && echo "já está ligado"; } || exit 1
+	@launchctl print gui/$$(id -u)/br.com.perdi.scout | grep -m1 -E 'state =' | sed 's/^[[:space:]]*/agendado: /'
+
+scout\:off: ## Desliga o agendamento do caçador de memes
+	@launchctl bootout gui/$$(id -u)/br.com.perdi.scout 2>/dev/null && echo "desligado" || echo "já estava desligado"
+
+scout\:log: ## Acompanha o log mais recente do caçador de memes (.scout/logs/)
+	@f=$$(ls -t .scout/logs/2*.log 2>/dev/null | head -1); test -n "$$f" || { echo "sem log ainda"; exit 1; }; echo "$$f"; tail -n 80 -f "$$f"
+
