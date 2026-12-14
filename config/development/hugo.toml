@@ -1,0 +1,14 @@
+# Development only (hugo server): media comes from the local media/ folder, which mirrors the R2 keys
+# (media/AAAA/MM/<slug>.<ext>) until it is uploaded. Production builds keep https://media.perdi.com.br/.
+[params]
+  mediaBaseURL = '/media/'
+  # Cloudflare's public Turnstile test key (always passes), so the contact form works on localhost and the tunnel.
+  turnstileSiteKey = '1x00000000000000000000AA'
+
+# Declaring a static mount drops the default one, so static/ is mounted again by hand.
+[[module.mounts]]
+  source = 'static'
+  target = 'static'
+[[module.mounts]]
+  source = 'media'
+  target = 'static/media'

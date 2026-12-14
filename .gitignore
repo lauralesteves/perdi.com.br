@@ -1,0 +1,30 @@
+public/
+resources/_gen/
+.hugo_build.lock
+.DS_Store
+
+bot/node_modules/
+bot/.wrangler/
+bot/.dev.vars
+
+.claude/settings.local.json
+.env
+.env.*
+
+# local preview media (watermarked samples), never published
+static/_preview/
+
+# imported media, mirrors the R2 keys (AAAA/MM/<slug>.<ext>); uploaded to R2, never committed
+media/
+.env.local
+media-originals/
+
+# local Claude Code state (worktrees, locks, settings)
+.claude/
+
+# meme drafts (draft: true), kept local until approved; on approval drop the prefix, url and draft
+content/**/rascunho-*.md
+
+# pid files and logs of make rascunhos:on
+.run/
+

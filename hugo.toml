@@ -1,0 +1,97 @@
+baseURL = 'https://perdi.com.br/'
+locale = 'pt-BR'
+defaultContentLanguage = 'pt'
+title = 'perdi.'
+theme = 'le-perdi'
+enableRobotsTXT = true
+enableEmoji = true
+capitalizeListTitles = false
+
+[params]
+  description = 'Memes, gifs, vídeos e zoeira. Entrou, perdeu.'
+  about = 'O perdi. junta os memes, gifs e vídeos que fazem a gente perder a linha. Entrou, perdeu.'
+  mediaBaseURL = 'https://media.perdi.com.br/'
+  ogImage = 'images/og.jpg'
+  logo = 'images/logo'
+  # le-perdi home blocks
+  tickerCount = 8   # "bombando agora": latest posts in the ticker
+  sliderCount = 5   # featured: true posts in the hero slider (latest posts when none)
+  videoCount = 4    # "vídeos" row
+  # Contact form posts here (the perdi-bot Worker forwards it to Telegram)
+  contactEndpoint = 'https://bot.perdi.com.br/contato'
+  # Turnstile (anti-spam on the contact form): public site key of the perdi.com.br widget. The secret is the
+  # bot's TURNSTILE_SECRET. Empty = no widget.
+  turnstileSiteKey = '0x4AAAAAAGtB7sf8e3xm5pFg'
+  # Umami (umami.lauraesteves.com): only loaded in production builds, and only counts on perdi.com.br
+  umamiScript = 'https://umami.lauraesteves.com/script.js'
+  umamiWebsiteId = '3ff0569a-31aa-4c3a-af76-4111f75846a7'
+
+[menus]
+  [[menus.main]]
+    name = 'início'
+    pageRef = '/'
+    weight = 1
+  [[menus.main]]
+    name = 'memes aleatórios'
+    url = '/memes-aleatorios/'
+    weight = 2
+  [[menus.main]]
+    name = 'imagens aleatórias'
+    url = '/imagens-aleatorias/'
+    weight = 3
+  [[menus.main]]
+    name = 'gifs'
+    url = '/gifs/'
+    weight = 4
+  [[menus.main]]
+    name = 'vídeos'
+    url = '/videos/'
+    weight = 5
+  [[menus.footer]]
+    name = 'sobre'
+    pageRef = '/sobre'
+    weight = 1
+  [[menus.footer]]
+    name = 'contato'
+    pageRef = '/contato'
+    weight = 2
+  [[menus.footer]]
+    name = 'todas as tags'
+    url = '/tags/'
+    weight = 3
+  [[menus.footer]]
+    name = 'RSS'
+    url = '/index.xml'
+    weight = 4
+
+[pagination]
+  pagerSize = 18
+  path = 'pagina'
+
+[permalinks]
+  [permalinks.page]
+    memes = '/:contentbasename/'
+  # Category pages live at the root (/gifs/, /videos/...): the bot never gives a meme one of these slugs.
+  [permalinks.term]
+    categorias = '/:slug/'
+
+[taxonomies]
+  tag = 'tags'
+  categoria = 'categorias'
+
+[related]
+  includeNewer = true
+  threshold = 50
+  toLower = true
+  [[related.indices]]
+    name = 'tags'
+    weight = 100
+
+[outputs]
+  home = ['HTML', 'RSS', 'JSON']
+
+[services.rss]
+  limit = 50
+
+[markup.goldmark.renderer]
+  unsafe = false
