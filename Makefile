@@ -6,8 +6,13 @@ ENV_LOCAL = set -a; . ./.env.local; set +a
 help: ## Lista os comandos
 	@grep -E '^[a-z][a-z\\:-]*:.*##' $(MAKEFILE_LIST) | sed 's/\\:/:/' | awk -F':? ?## ' '{sub(/:$$/, "", $$1); printf "  %-15s %s\n", $$1, $$2}'
 
-dev: ## Servidor local com rascunhos (http://localhost:1616)
-	hugo server -D --buildFuture --port 1616 --disableFastRender
+dev: ## Servidor local com rascunhos (127.0.0.1:1616) e o túnel dele (TUNNEL_SITE_URL no .env.local); Ctrl+C fecha os dois
+	@$(ENV_LOCAL); test -n "$$TUNNEL_SITE_URL" || { echo "faltou TUNNEL_SITE_URL no .env.local"; exit 1; }; \
+		url=$${TUNNEL_SITE_URL%/}; name=$$(echo "$$url" | sed -E 's#^https?://([^.]+)\..*#\1#'); mkdir -p .run; \
+		nohup zsh -ic "tunnel 1616 $$name" > .run/dev-tunnel.log 2>&1 < /dev/null & tp=$$!; \
+		trap 'pkill -TERM -P '$$tp' 2>/dev/null; kill '$$tp' 2>/dev/null' EXIT INT TERM; \
+		echo "túnel: $$url (log em .run/dev-tunnel.log)"; \
+		hugo server -D --buildFuture --bind 127.0.0.1 --port 1616 --baseURL "$$url/" --appendPort=false --liveReloadPort 443 --disableFastRender
 
 build: ## Build de produção em public/ (o mesmo que o Cloudflare Pages roda)
 	hugo --minify --gc

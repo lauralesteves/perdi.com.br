@@ -49,7 +49,7 @@ ar. Apague quando chegarem os memes de verdade.
 ## Local
 
 ```sh
-make dev     # http://localhost:1313, com os rascunhos de exemplo
+make dev     # 127.0.0.1:1616 + túnel em TUNNEL_SITE_URL (.env.local), com os rascunhos; Ctrl+C fecha os dois
 make build   # build de produção em public/
 make rascunhos  # botão "aprovar" da página /rascunhos/ (só no dev, com -D): ouve em 127.0.0.1:1617
 ```
