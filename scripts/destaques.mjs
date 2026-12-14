@@ -9,9 +9,9 @@
 //   4. stages only the changed content/memes files, commits `chore(destaques): rotate homepage highlights` and
 //      pushes to origin main (Cloudflare Pages rebuilds the site).
 // Log: .scout/logs/destaques-AAAA-MM-DD.log (kept 14 days, .scout/ is gitignored). Runs never overlap (lock dir).
-// macOS notification when it rotates or fails.
+// macOS notification when it rotates or fails (none on Linux).
 //
-//   node scripts/destaques.mjs             # make destaques; launchd runs it at 12:00 and 18:00 (make destaques:on)
+//   node scripts/destaques.mjs             # make destaques; the Pi runs it at 12:30 and 16:30 (systemd timer)
 //   node scripts/destaques.mjs --dry-run   # shows the picks and the diff, changes nothing (no pull either)
 //   node scripts/destaques.mjs --no-push   # commits but does not push
 import { execFileSync } from 'node:child_process';

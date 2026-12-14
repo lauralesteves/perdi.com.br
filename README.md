@@ -97,7 +97,7 @@ checagem dos rascunhos é `make validar`. É assim que roda no Raspberry Pi; a i
 ## Destaques da home
 
 `scripts/destaques.mjs` troca os destaques (o slider da home e a "escolha da casa" da lateral) duas vezes por
-dia, às 12h e às 18h. Cada rodada atualiza a `main` (`git pull --ff-only`), escolhe `sliderCount` memes
+dia, às 12h30 e às 16h30, agendado no Raspberry Pi (a instalação fica no repositório privado do servidor). Cada rodada atualiza a `main` (`git pull --ff-only`), escolhe `sliderCount` memes
 (`hugo.toml`) que ficam bons no slider (imagem, loop ou vídeo com poster, sem rascunhos), puxando mais pros
 recentes mas misturando uns mais antigos e variando as categorias, sem repetir o que foi destaque nas últimas
 3 trocas. Tira o `featured: true` de todos os destaques atuais (inclusive os do `#destaque` do bot), põe nos
@@ -108,8 +108,6 @@ Cloudflare Pages publica sozinho. Se já houver algo staged ou o pull falhar, n�
 make destaques                 # troca agora (commit + push)
 make destaques ARGS=--dry-run  # só mostra os escolhidos e o diff, não muda nada
 make destaques ARGS=--no-push  # faz o commit mas não sobe
-make destaques:on              # agenda às 12h e 18h (launchd, ~/Library/LaunchAgents/br.com.perdi.destaques.plist)
-make destaques:off             # desliga o agendamento
 ```
 
 O log fica em `.scout/logs/destaques-AAAA-MM-DD.log`; uma troca nunca começa se outra ainda estiver rodando.

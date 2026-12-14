@@ -1,7 +1,7 @@
 # Configuração local (túneis, segredos) fica no .env.local, fora do git.
 ENV_LOCAL = set -a; . ./.env.local; set +a
 
-.PHONY: help dev build rascunhos rascunhos\:on rascunhos\:off bot-deploy bot-logs bot-secrets bot-webhook bot-watermark watermark scout scout\:on scout\:off scout\:log destaques destaques\:on destaques\:off revisar validar
+.PHONY: help dev build rascunhos rascunhos\:on rascunhos\:off bot-deploy bot-logs bot-secrets bot-webhook bot-watermark watermark scout scout\:on scout\:off scout\:log destaques revisar validar
 
 help: ## Lista os comandos
 	@grep -E '^[a-z][a-z\\:-]*:.*##' $(MAKEFILE_LIST) | sed 's/\\:/:/' | awk -F':? ?## ' '{sub(/:$$/, "", $$1); printf "  %-15s %s\n", $$1, $$2}'
@@ -77,18 +77,8 @@ scout\:off: ## Desliga o agendamento do caçador de memes
 scout\:log: ## Acompanha o log mais recente do caçador de memes (.scout/logs/)
 	@f=$$(ls -t .scout/logs/2*.log 2>/dev/null | head -1); test -n "$$f" || { echo "sem log ainda"; exit 1; }; echo "$$f"; tail -n 80 -f "$$f"
 
-DESTAQUES_PLIST = $(HOME)/Library/LaunchAgents/br.com.perdi.destaques.plist
-
 destaques: ## Troca os destaques da home agora (commit + push na main); ARGS=--dry-run só mostra, ARGS=--no-push não sobe
 	@node scripts/destaques.mjs $(ARGS)
-
-destaques\:on: ## Agenda a troca dos destaques às 12h e às 18h (launchd)
-	@test -f $(DESTAQUES_PLIST) || { echo "faltou $(DESTAQUES_PLIST)"; exit 1; }
-	@launchctl bootstrap gui/$$(id -u) $(DESTAQUES_PLIST) 2>/dev/null || { launchctl print gui/$$(id -u)/br.com.perdi.destaques >/dev/null 2>&1 && echo "já está ligado"; } || exit 1
-	@launchctl print gui/$$(id -u)/br.com.perdi.destaques | grep -m1 -E 'state =' | sed 's/^[[:space:]]*/agendado: /'
-
-destaques\:off: ## Desliga o agendamento da troca dos destaques
-	@launchctl bootout gui/$$(id -u)/br.com.perdi.destaques 2>/dev/null && echo "desligado" || echo "já estava desligado"
 
 revisar: ## Página dos rascunhos sem Hugo (rascunhos/server.mjs, DRAFTS_DIR do env ou rascunhos/.env); DRY_RUN=1 só simula
 	@node rascunhos/server.mjs
