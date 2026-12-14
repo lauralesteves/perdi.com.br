@@ -15,6 +15,7 @@
 //   node scripts/destaques.mjs --dry-run   # shows the picks and the diff, changes nothing (no pull either)
 //   node scripts/destaques.mjs --no-push   # commits but does not push
 import { execFileSync } from 'node:child_process';
+import dns from 'node:dns/promises';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -126,7 +127,16 @@ const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
 if (branch !== 'main') fail(`não estou na main (${branch})`);
 if (git('diff', '--cached', '--name-only')) fail('tem coisa staged no índice, não mexo');
 
+// launchd fires a missed run right when the Mac wakes, often before the network is back: wait up to 5 min.
+const waitNetwork = async () => {
+  for (let i = 0; i < 30; i++) {
+    try { await dns.lookup('github.com'); return; } catch { await new Promise((r) => setTimeout(r, 10_000)); }
+  }
+  fail('sem rede (github.com não resolve há 5 min)');
+};
+
 if (!DRY) {
+  await waitNetwork();
   try { git('pull', '-q', '--ff-only', 'origin', 'main'); } catch (e) { fail(`git pull falhou: ${String(e.stderr || e.message).trim()}`); }
   say(`repo atualizado (${git('log', '-1', '--format=%h')})`);
 }

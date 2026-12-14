@@ -63,6 +63,10 @@ trap 'rm -rf "$lock"' EXIT
 
 find "$logdir" -name '*.log' -mtime +14 -delete 2>/dev/null
 
+# launchd fires a missed run right when the Mac wakes, often before the network is back: wait up to 5 min.
+for _ in $(seq 30); do /usr/bin/curl -s -o /dev/null --max-time 5 https://api.anthropic.com && break; sleep 10; done
+/usr/bin/curl -s -o /dev/null --max-time 5 https://api.anthropic.com || { say "ERRO: sem rede há 5 min"; notify "scout falhou: sem rede"; exit 1; }
+
 claude_bin=$(command -v claude) || { say "ERRO: claude não está no PATH ($PATH)"; notify "scout falhou: claude não encontrado"; exit 1; }
 for f in "$dir/sweep.md" "$dir/translate.md"; do
 	[[ -f $f ]] || { say "ERRO: faltou $f"; notify "scout falhou: faltou $f"; exit 1; }
