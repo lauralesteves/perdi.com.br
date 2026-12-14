@@ -1,0 +1,21 @@
+{{- /* Plain pages (sobre, contato): layout: simple */ -}}
+{{ define "main" }}
+<div class="lp-wrap lp-layout">
+  <article class="lp-layout__main lp-prose">
+    <header class="lp-pagehead">
+      <h1>{{ .Title }}</h1>
+      {{- with .Description }}<p>{{ . }}</p>{{ end }}
+    </header>
+    {{- with .Params.avatar }}
+    <div class="lp-about">
+      <img class="lp-about__avatar" src="{{ . | relURL }}" alt="{{ $.Params.avatarAlt | default $.Site.Title }}" width="160" height="160" loading="eager" decoding="async">
+      <div class="lp-about__text">{{ $.Content }}</div>
+    </div>
+    {{- else }}
+    {{ .Content }}
+    {{- end }}
+    {{- if .Params.contactForm }}{{ partial "contact-form.html" . }}{{ end }}
+  </article>
+  {{ partial "sidebar.html" . }}
+</div>
+{{ end }}

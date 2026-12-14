@@ -1,0 +1,42 @@
+<div class="lp-topbar">
+  <div class="lp-wrap lp-topbar__in">
+    <span class="lp-topbar__date" data-today></span>
+    <div class="lp-topbar__actions">
+      <button class="lp-chip" type="button" data-random>me perdi 🎲</button>
+      <button class="lp-icon-btn" type="button" data-theme-toggle aria-label="trocar tema claro/escuro">
+        <span class="lp-only-dark" aria-hidden="true">☀️</span><span class="lp-only-light" aria-hidden="true">🌙</span>
+      </button>
+    </div>
+  </div>
+</div>
+<header class="lp-header">
+  <div class="lp-wrap lp-header__in">
+    {{ partial "logo.html" . }}
+    <button class="lp-icon-btn lp-hdr-random" type="button" data-random aria-label="meme aleatório">🎲</button>
+    <nav class="lp-nav" aria-label="principal">
+      <button class="lp-icon-btn lp-nav__toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="lp-menu" aria-label="menu">
+        <span class="lp-burger" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+      <ul id="lp-menu" class="lp-nav__list">
+        {{- $current := . }}
+        {{- range site.Menus.main }}
+        <li><a href="{{ .URL }}"{{ if or ($current.IsMenuCurrent "main" .) (eq $current.RelPermalink .URL) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+        {{- end }}
+        <li class="lp-nav__extra">
+          <button class="lp-btn lp-btn--grad" type="button" data-random>me perdi 🎲</button>
+          <button class="lp-btn" type="button" data-theme-toggle><span class="lp-only-dark">☀️ tema claro</span><span class="lp-only-light">🌙 tema escuro</span></button>
+        </li>
+      </ul>
+    </nav>
+    <div class="lp-hsearch" data-search>
+      <form class="lp-hsearch__box" role="search" data-search-form>
+        <input type="search" placeholder="buscar meme ou #tag" autocomplete="off" aria-label="buscar memes" tabindex="-1" data-search-input>
+        <button class="lp-icon-btn lp-hsearch__btn" type="button" data-search-toggle aria-expanded="false" aria-label="buscar">
+          <svg class="lp-hsearch__icon-open" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <svg class="lp-hsearch__icon-close" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+      <ul class="lp-hsearch__results" data-search-results hidden></ul>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,13 @@
+{{ define "main" }}
+<div class="lp-wrap lp-pagehead">
+  <h1>tags</h1>
+  <p>{{ len .Data.Terms }} assuntos pra se perder</p>
+</div>
+<div class="lp-wrap">
+  <ul class="lp-pills lp-pills--big">
+    {{- range .Data.Terms.ByCount }}
+    <li><a href="{{ .Page.RelPermalink }}">#{{ .Page.LinkTitle }} <small>{{ .Count }}</small></a></li>
+    {{- end }}
+  </ul>
+</div>
+{{ end }}

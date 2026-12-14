@@ -1,0 +1,16 @@
+{{- /* Masonry card. Context: a Page */ -}}
+{{- $label := partial "kind-label.html" . -}}
+<article class="lp-card">
+  <a class="lp-card__media" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+    {{ partial "media.html" (dict "page" . "single" false) }}
+    {{- with $label }}<span class="lp-badge">{{ . }}</span>{{ end }}
+  </a>
+  <div class="lp-card__body">
+    {{ partial "category.html" . }}
+    <h3 class="lp-card__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+    <div class="lp-meta">
+      <time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date.Format "02/01/2006" }}</time>
+      <button class="lp-share-mini" type="button" data-share="{{ .Permalink }}" data-title="{{ .Title }}" aria-label="compartilhar {{ .Title }}">↗</button>
+    </div>
+  </div>
+</article>

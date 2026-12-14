@@ -1,0 +1,33 @@
+<footer class="lp-footer">
+  <div class="lp-wrap lp-footer__grid">
+    <section>
+      {{ partial "logo.html" . }}
+      <p>{{ site.Params.about }}</p>
+      <ul class="lp-pills">
+        {{- range site.Menus.main }}{{ if ne .URL "/" }}<li><a href="{{ .URL }}">{{ .Name }}</a></li>{{ end }}{{ end }}
+      </ul>
+    </section>
+    {{- with site.Taxonomies.tags }}
+    <section>
+      <h2 class="lp-footer__title">tags em alta</h2>
+      <ul class="lp-pills">
+        {{- range first 12 .ByCount }}
+        <li><a href="{{ .Page.RelPermalink }}">#{{ .Page.LinkTitle }}</a></li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+    <section class="lp-footer__nav">
+      <h2 class="lp-footer__title">por aqui</h2>
+      <ul class="lp-footer__links">
+        {{- range site.Menus.footer }}
+        <li><a href="{{ .URL }}">{{ .Name }}</a></li>
+        {{- end }}
+        <li><button class="lp-link" type="button" data-random>um meme aleatório</button></li>
+      </ul>
+    </section>
+  </div>
+  <div class="lp-wrap lp-footer__bottom">
+    <span>© {{ now.Year }} {{ site.Title }}</span>
+  </div>
+</footer>

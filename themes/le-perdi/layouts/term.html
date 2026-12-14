@@ -1,0 +1,14 @@
+{{ define "main" }}
+{{- $isCat := eq .Data.Plural "categorias" }}
+<div class="lp-wrap lp-pagehead{{ if $isCat }} lp-pagehead--cat{{ end }}">
+  <p class="lp-pagehead__kicker">{{ if $isCat }}categoria{{ else }}tag{{ end }}</p>
+  <h1>{{ if not $isCat }}#{{ end }}{{ .Title }}</h1>
+  <p>{{ with .Description }}{{ . }} · {{ end }}{{ len .Pages }} {{ cond (eq (len .Pages) 1) "post" "posts" }}</p>
+</div>
+<div class="lp-wrap lp-layout">
+  <section class="lp-layout__main">
+    {{ partial "masonry.html" (.Paginate .Pages) }}
+  </section>
+  {{ partial "sidebar.html" . }}
+</div>
+{{ end }}

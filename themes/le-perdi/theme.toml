@@ -1,0 +1,7 @@
+name = "le-perdi"
+license = "MIT"
+description = "Magazine-style masonry theme for meme, gif and video blogs: ticker, hero slider, video row, masonry feed with sidebar."
+homepage = "https://perdi.com.br/"
+min_version = "0.146.0"
+tags = ["blog", "magazine", "masonry", "dark", "media"]
+features = ["masonry", "slider", "ticker", "dark mode", "client-side search", "telegram-friendly media"]

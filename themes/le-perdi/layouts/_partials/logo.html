@@ -1,0 +1,5 @@
+<a class="lp-logo" href="{{ "/" | relURL }}" aria-label="{{ site.Title }} início">
+  {{- with site.Params.logo }}
+  <picture><source srcset="{{ . | relURL }}.webp" type="image/webp"><img src="{{ . | relURL }}.png" alt="{{ site.Title }}" width="302" height="128"></picture>
+  {{- else }}perdi<span>.</span>{{ end -}}
+</a>

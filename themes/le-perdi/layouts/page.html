@@ -1,0 +1,51 @@
+{{ define "main" }}
+<div class="lp-wrap lp-layout">
+  <article class="lp-layout__main lp-single">
+    <header class="lp-single__head">
+      <ul class="lp-pills">
+        {{- range .GetTerms "categorias" }}<li><a class="lp-pill--cat" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+        {{- range .GetTerms "tags" }}<li><a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a></li>{{ end }}
+      </ul>
+      <h1>{{ .Title }}</h1>
+      <time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date.Format "02/01/2006 às 15h04" }}</time>
+    </header>
+
+    <div class="lp-single__media">
+      {{ partial "media.html" (dict "page" . "single" true "eager" true) }}
+    </div>
+
+    {{- with .Content }}<div class="lp-single__text">{{ . }}</div>{{ end }}
+
+    <section class="lp-sharebar" aria-label="compartilhar">
+      <h2 class="lp-sharebar__title">passa pra frente</h2>
+      <div class="lp-sharebar__grid">
+        <a class="lp-share lp-share--wa" href="https://wa.me/?text={{ printf "%s %s" .Title .Permalink | urlquery }}" target="_blank" rel="noopener">
+          <span class="lp-share__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2Z"/></svg></span>WhatsApp</a>
+        <a class="lp-share lp-share--tg" href="https://t.me/share/url?url={{ .Permalink | urlquery }}&text={{ .Title | urlquery }}" target="_blank" rel="noopener">
+          <span class="lp-share__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span>Telegram</a>
+        <a class="lp-share lp-share--x" href="https://x.com/intent/post?url={{ .Permalink | urlquery }}&text={{ .Title | urlquery }}" target="_blank" rel="noopener">
+          <span class="lp-share__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lp-fill" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77Zm-1.08 16.18h1.7L7.4 4.73H5.58Z"/></svg></span>X</a>
+        <button class="lp-share lp-share--link" type="button" data-share="{{ .Permalink }}" data-title="{{ .Title }}">
+          <span class="lp-share__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>copiar link</button>
+      </div>
+    </section>
+
+    <nav class="lp-prevnext" aria-label="navegar entre memes">
+      {{- with .NextInSection }}<a href="{{ .RelPermalink }}" rel="prev"><small>← anterior</small>{{ .Title }}</a>{{ else }}<span></span>{{ end }}
+      {{- with .PrevInSection }}<a href="{{ .RelPermalink }}" rel="next"><small>próximo →</small>{{ .Title }}</a>{{ end }}
+    </nav>
+    <p class="lp-random-cta"><button class="lp-btn lp-btn--grad" type="button" data-random>me perdi: outro meme qualquer 🎲</button></p>
+
+    {{- $related := .Site.RegularPages.Related . | first 6 }}
+    {{- with $related }}
+    <section class="lp-related">
+      {{ partial "section-title.html" (dict "title" "veja também") }}
+      <div class="lp-masonry" data-masonry>
+        {{- range . }}{{ partial "card.html" . }}{{ end }}
+      </div>
+    </section>
+    {{- end }}
+  </article>
+  {{ partial "sidebar.html" . }}
+</div>
+{{ end }}

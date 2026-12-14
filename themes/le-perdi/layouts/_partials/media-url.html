@@ -1,0 +1,9 @@
+{{- /* Media URL from a front matter value (media, poster). Full URLs and root-relative paths pass through;
+       an R2 key like "2026/12/slug.jpg" gets site.Params.mediaBaseURL in front, joined by exactly one slash. */ -}}
+{{- $v := . | default "" | string -}}
+{{- $url := $v -}}
+{{- if and $v (not (or (hasPrefix $v "http://") (hasPrefix $v "https://") (hasPrefix $v "/"))) -}}
+  {{- $base := strings.TrimRight "/" (site.Params.mediaBaseURL | default "") -}}
+  {{- $url = printf "%s/%s" $base (strings.TrimLeft "/" $v) -}}
+{{- end -}}
+{{- return $url -}}

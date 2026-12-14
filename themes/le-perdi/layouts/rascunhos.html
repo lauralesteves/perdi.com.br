@@ -1,0 +1,128 @@
+{{- /* Draft review page (content/rascunhos.md, draft: true): only exists with hugo server -D. The "aprovar"
+       button posts to scripts/rascunhos-server.mjs on 127.0.0.1:1617 (make rascunhos). */ -}}
+{{ define "main" }}
+{{- $drafts := where (where site.RegularPages "Section" "memes") "Draft" true -}}
+{{- $drafts = sort $drafts "Date" "desc" -}}
+<div class="lp-wrap lp-rasc">
+  <header class="lp-pagehead">
+    <h1>{{ .Title }}</h1>
+    <p class="lp-rasc__count">{{ with len $drafts }}{{ . }} {{ if eq . 1 }}rascunho esperando{{ else }}rascunhos esperando{{ end }} aprovação{{ else }}0 rascunhos{{ end }}</p>
+  </header>
+  <p class="lp-rasc__msg" data-rasc-msg role="status" aria-live="polite" hidden></p>
+  {{- if $drafts }}
+  <div class="lp-masonry" data-masonry>
+    {{- range $drafts }}
+    {{- $slug := strings.TrimPrefix "rascunho-" .File.ContentBaseName -}}
+    {{- $thumb := partial "thumb.html" . -}}
+    {{- $label := partial "kind-label.html" . }}
+    <article class="lp-card lp-rasc__card" data-rasc-card="{{ $slug }}">
+      <a class="lp-card__media" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+        {{- if $thumb }}
+        <img src="{{ $thumb }}" alt="{{ .Title }}"{{ with .Params.width }} width="{{ . }}"{{ end }}{{ with .Params.height }} height="{{ . }}"{{ end }} loading="lazy" decoding="async">
+        {{- else }}
+        {{ partial "media.html" (dict "page" . "single" false) }}
+        {{- end }}
+        {{- with $label }}<span class="lp-badge">{{ . }}</span>{{ end }}
+      </a>
+      <div class="lp-card__body">
+        <h3 class="lp-card__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+        {{- with .Params.tags }}
+        <p class="lp-rasc__tags">{{ range . }}<span>#{{ . }}</span> {{ end }}</p>
+        {{- end }}
+        <div class="lp-meta">
+          <time datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date.Format "02/01/2006 15:04" }}</time>
+          <span class="lp-rasc__actions">
+            <button class="lp-chip lp-rasc__ok" type="button" data-rasc-action="aprovar" data-slug="{{ $slug }}">aprovar</button>
+            <button class="lp-chip lp-rasc__del" type="button" data-rasc-action="deletar" data-slug="{{ $slug }}">deletar</button>
+          </span>
+        </div>
+      </div>
+    </article>
+    {{- end }}
+  </div>
+  {{- else }}
+  <div class="lp-empty">
+    <span class="lp-empty__icon" aria-hidden="true">✨</span>
+    <h2 class="lp-empty__title">nenhum rascunho, tudo limpo</h2>
+  </div>
+  {{- end }}
+</div>
+<style>
+  .lp-rasc { padding-bottom: 48px; }
+  .lp-rasc__count { font-weight: 700; }
+  .lp-rasc__msg { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--lp-border); border-radius: var(--lp-radius); background: var(--lp-surface); }
+  .lp-rasc__msg code { user-select: all; }
+  .lp-rasc__tags { margin: -4px 0 10px; font-size: 0.78rem; color: var(--lp-muted); }
+  .lp-rasc__actions { display: inline-flex; gap: 6px; margin-left: auto; }
+  .lp-rasc__ok, .lp-rasc__del { cursor: pointer; }
+  .lp-rasc__ok:disabled, .lp-rasc__del:disabled { cursor: default; opacity: 0.85; }
+  .lp-rasc__del { background: transparent; color: #e5484d; border: 1px solid currentColor; }
+  .lp-rasc__card.is-deleted { opacity: 0; transform: scale(0.96); pointer-events: none; }
+  .lp-rasc__card { transition: opacity 0.6s, transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+  .lp-rasc__card.is-approved { opacity: 0.35; }
+</style>
+<script>
+(() => {
+  // Locally the approve server is straight on 127.0.0.1. Through a tunnel (site at https://<name>.<domain>),
+  // `make rascunhos:on` opens a sibling tunnel at https://<name>-rascunhos.<domain>, so no URL lives in the code.
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const API = local
+    ? 'http://127.0.0.1:1617'
+    : `https://${location.hostname.replace(/^([^.]+)/, '$1-rascunhos')}`;
+  const KEY = 'lp-rasc-token';
+  const token = () => {
+    let t = localStorage.getItem(KEY);
+    if (!t) {
+      t = (window.prompt('Senha dos rascunhos (RASCUNHOS_TOKEN do .env.local):') || '').trim();
+      if (t) localStorage.setItem(KEY, t);
+    }
+    return t;
+  };
+  const msg = document.querySelector('[data-rasc-msg]');
+  const say = (html) => { msg.innerHTML = html; msg.hidden = false; };
+  const LABEL = { aprovar: ['aprovando…', 'aprovado ✓'], deletar: ['deletando…', 'deletado'] };
+  document.querySelectorAll('[data-rasc-action]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const action = btn.dataset.rascAction;
+      const slug = btn.dataset.slug;
+      const card = btn.closest('[data-rasc-card]');
+      if (action === 'deletar' && !window.confirm(`Deletar "${slug}"? Vai o post, a imagem com marca e o original (pra Lixeira do Mac).`)) return;
+      const t = token();
+      if (!t) return;
+      const idle = btn.textContent;
+      card.querySelectorAll('[data-rasc-action]').forEach((b) => { b.disabled = true; });
+      btn.textContent = LABEL[action][0];
+      const restore = () => { card.querySelectorAll('[data-rasc-action]').forEach((b) => { b.disabled = false; }); btn.textContent = idle; };
+      let res;
+      try {
+        res = await fetch(`${API}/${action}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Rascunhos-Token': t },
+          body: JSON.stringify({ slug }),
+          // Only for 127.0.0.1: on a public URL (the tunnel) this option makes the browser drop the request.
+          ...(local ? { targetAddressSpace: 'local' } : {}),
+        });
+      } catch (e) {
+        console.warn('rascunhos: fetch falhou', e);
+        const cmd = `${action} ${slug}`;
+        let copied = false;
+        try { await navigator.clipboard.writeText(cmd); copied = true; } catch (e2) {}
+        say(`o servidor dos rascunhos não respondeu: roda <code>make rascunhos:on</code> no computador, ou me pede: <code>${cmd}</code>${copied ? ' (copiado)' : ''}`);
+        restore();
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        btn.textContent = LABEL[action][1];
+        card.classList.add(action === 'aprovar' ? 'is-approved' : 'is-deleted');
+        msg.hidden = true;
+      } else {
+        if (res.status === 401) localStorage.removeItem(KEY);
+        say(`não deu pra ${action} <code>${slug}</code>: ${data.error || res.status}`);
+        restore();
+      }
+    });
+  });
+})();
+</script>
+{{ end }}

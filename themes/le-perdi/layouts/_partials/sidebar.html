@@ -1,0 +1,46 @@
+{{- $memes := where site.RegularPages "Section" "memes" -}}
+<aside class="lp-sidebar">
+  {{- /* Widgets with nothing to show are left out, so an empty site has no orphan boxes. */}}
+  {{- with $memes }}
+  <section class="lp-widget lp-widget--cta">
+    <h2 class="lp-widget__title">tá entediado?</h2>
+    <p>Um meme aleatório, direto na veia.</p>
+    <button class="lp-btn lp-btn--grad" type="button" data-random>me perdi 🎲</button>
+  </section>
+  {{- end }}
+
+  {{- $picks := where $memes "Params.featured" true }}
+  {{- if not $picks }}{{ $picks = $memes }}{{ end }}
+  {{- with $picks }}
+  <section class="lp-widget">
+    <h2 class="lp-widget__title">escolha da casa</h2>
+    <ol class="lp-rank">
+      {{- range $i, $p := first 5 $picks }}
+      {{- $img := partial "thumb.html" $p }}
+      <li>
+        <a href="{{ $p.RelPermalink }}">
+          {{- if $img }}<img src="{{ $img }}" alt="" width="64" height="64" loading="lazy" decoding="async">{{ else }}<span class="lp-rank__ph">{{ partial "kind-label.html" $p | default "★" }}</span>{{ end }}
+          <span>{{ $p.Title }}</span>
+        </a>
+      </li>
+      {{- end }}
+    </ol>
+  </section>
+  {{- end }}
+
+  {{- with site.Taxonomies.tags }}
+  <section class="lp-widget">
+    <h2 class="lp-widget__title">tags</h2>
+    <ul class="lp-pills">
+      {{- range first 20 .ByCount }}
+      <li><a href="{{ .Page.RelPermalink }}">#{{ .Page.LinkTitle }} <small>{{ .Count }}</small></a></li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  <section class="lp-widget">
+    <h2 class="lp-widget__title">siga o perdi.</h2>
+    <p><a href="{{ "index.xml" | relURL }}">Assine o RSS</a> e não perca nenhum meme.</p>
+  </section>
+</aside>

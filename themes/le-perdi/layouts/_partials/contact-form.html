@@ -1,0 +1,24 @@
+{{- $endpoint := site.Params.contactEndpoint -}}
+<form class="lp-form" action="{{ $endpoint }}" method="post" data-contact>
+  <div class="lp-form__row">
+    <label>nome <input name="nome" required maxlength="120" autocomplete="name"></label>
+    <label>e-mail <small>(se quiser resposta)</small> <input name="email" type="email" maxlength="200" autocomplete="email"></label>
+  </div>
+  <label>assunto
+    <select name="assunto">
+      <option>Sugestão de meme</option>
+      <option>Remover conteúdo</option>
+      <option>Parceria</option>
+      <option>Outro</option>
+    </select>
+  </label>
+  <label>mensagem <textarea name="mensagem" required maxlength="4000" rows="6"></textarea></label>
+  {{- /* Honeypot: hidden from people, bots fill it in. */}}
+  <label class="lp-hp" aria-hidden="true">site <input name="site" tabindex="-1" autocomplete="off"></label>
+  {{- with site.Params.turnstileSiteKey }}
+  <div class="cf-turnstile" data-sitekey="{{ . }}" data-theme="auto"></div>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  {{- end }}
+  <button class="lp-btn lp-btn--grad" type="submit">enviar</button>
+  <p class="lp-form__status" role="status" data-contact-status></p>
+</form>

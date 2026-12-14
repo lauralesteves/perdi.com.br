@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ site.Title }} memes, gifs e zoeira{{ else if eq .Kind "404" }}página perdida (404) · {{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+  <script>
+    // Before paint, so the light theme never flashes dark.
+    try { if (localStorage.getItem('lp-theme') === 'light') document.documentElement.classList.add('lp-light'); } catch (e) {}
+  </script>
+  {{ partial "meta.html" . }}
+  <link rel="preload" href="{{ "fonts/montserrat-v31-latin-wght400-700.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  {{ with resources.Get "css/le-perdi.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{ end }}
+  {{ with .OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">{{ end }}
+  <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="48x48">
+  <link rel="icon" href="{{ "images/favicon-32.png" | relURL }}" type="image/png" sizes="32x32">
+  <link rel="icon" href="{{ "images/favicon-96.png" | relURL }}" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+  <link rel="manifest" href="{{ "site.webmanifest" | relURL }}">
+  <meta name="theme-color" content="#1a1a2e">
+  {{- if and hugo.IsProduction site.Params.umamiWebsiteId }}
+  <script defer src="{{ site.Params.umamiScript }}" data-website-id="{{ site.Params.umamiWebsiteId }}" data-domains="perdi.com.br"></script>
+  {{- end }}
+</head>
+<body class="lp-{{ .Kind }}">
+  <a class="lp-skip" href="#conteudo">pular pro conteúdo</a>
+  {{ partial "header.html" . }}
+  <main id="conteudo" class="lp-main">
+    {{ block "main" . }}{{ end }}
+  </main>
+  {{ partial "footer.html" . }}
+  {{ with resources.Get "js/le-perdi.js" | js.Build (dict "minify" true) | fingerprint }}
+  <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+  {{ end }}
+</body>
+</html>

@@ -1,0 +1,7 @@
+{{- /* Index for the random button and the client-side search. */ -}}
+{{- $items := slice -}}
+{{- range where site.RegularPages "Section" "memes" -}}
+  {{- $tags := slice }}{{ range .GetTerms "tags" }}{{ $tags = $tags | append .LinkTitle }}{{ end -}}
+  {{- $items = $items | append (dict "u" .RelPermalink "t" .Title "g" $tags "i" (partial "thumb.html" .)) -}}
+{{- end -}}
+{{- dict "memes" $items | jsonify -}}

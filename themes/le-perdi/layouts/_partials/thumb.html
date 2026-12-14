@@ -1,0 +1,9 @@
+{{- /* Returns a still image URL for a meme (poster, image or YouTube thumbnail), or "". */ -}}
+{{- $p := . -}}
+{{- $url := "" -}}
+{{- with $p.Params.poster }}{{ $url = partial "media-url.html" . }}
+{{- else }}
+  {{- if eq $p.Params.kind "youtube" }}{{ $url = printf "https://i.ytimg.com/vi/%s/hqdefault.jpg" $p.Params.youtube }}
+  {{- else if eq ($p.Params.kind | default "image") "image" }}{{ $url = partial "media-url.html" $p.Params.media }}{{ end }}
+{{- end -}}
+{{- return $url -}}

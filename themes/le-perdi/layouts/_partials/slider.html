@@ -1,0 +1,34 @@
+{{- /* Hero slider. Context: page list */ -}}
+{{- with . }}
+<section class="lp-slider" data-slider aria-roledescription="carrossel" aria-label="destaques">
+  <div class="lp-slider__track" data-slider-track>
+    {{- range $i, $p := . }}
+    {{- $img := partial "thumb.html" $p }}
+    <article class="lp-slide" aria-roledescription="slide" aria-label="{{ add $i 1 }} de {{ len $ }}">
+      <a class="lp-slide__link" href="{{ $p.RelPermalink }}">
+        <div class="lp-slide__media">
+          {{- /* The meme is shown whole and untouched: no blur, scrim or overlay on top of it. */}}
+          {{- if eq $p.Params.kind "loop" }}
+          <video src="{{ partial "media-url.html" $p.Params.media }}"{{ with $p.Params.poster }} poster="{{ partial "media-url.html" . }}"{{ end }} muted loop playsinline preload="metadata" data-loop aria-hidden="true"></video>
+          {{- else if $img }}
+          <img src="{{ $img }}" alt="" loading="{{ if eq $i 0 }}eager{{ else }}lazy{{ end }}" decoding="async">
+          {{- end }}
+        </div>
+        <div class="lp-slide__caption">
+          {{- with first 1 ($p.GetTerms "categorias") }}{{ range . }}<span class="lp-cat">{{ .LinkTitle }}</span>{{ end }}{{ end }}
+          <h2 class="lp-slide__title">{{ $p.Title }}</h2>
+          <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "02/01/2006" }}</time>
+        </div>
+      </a>
+    </article>
+    {{- end }}
+  </div>
+  {{- if gt (len .) 1 }}
+  <button class="lp-slider__arrow lp-slider__arrow--prev" type="button" data-slider-prev aria-label="anterior">‹</button>
+  <button class="lp-slider__arrow lp-slider__arrow--next" type="button" data-slider-next aria-label="próximo">›</button>
+  <div class="lp-slider__dots" data-slider-dots>
+    {{- range $i, $_ := . }}<button type="button" aria-label="ir pro destaque {{ add $i 1 }}"{{ if eq $i 0 }} aria-current="true"{{ end }}></button>{{ end }}
+  </div>
+  {{- end }}
+</section>
+{{- end }}

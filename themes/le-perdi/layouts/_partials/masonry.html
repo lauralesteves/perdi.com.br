@@ -1,0 +1,21 @@
+{{- /* Masonry grid + pager. Context: a Pager */ -}}
+{{- if .Pages }}
+<div class="lp-masonry" data-masonry>
+  {{- range .Pages }}
+  {{ partial "card.html" . }}
+  {{- end }}
+</div>
+{{- else }}
+<div class="lp-empty">
+  <span class="lp-empty__icon" aria-hidden="true">🎲</span>
+  <h2 class="lp-empty__title">nada perdido por aqui ainda</h2>
+  <p>Os memes tão chegando. Volta daqui a pouco.</p>
+</div>
+{{- end }}
+{{- if gt .TotalPages 1 }}
+<nav class="lp-pager" aria-label="páginas">
+  {{- with .Prev }}<a class="lp-btn" href="{{ .URL }}" rel="prev">← mais novos</a>{{ else }}<span></span>{{ end }}
+  <span class="lp-pager__count">{{ .PageNumber }} de {{ .TotalPages }}</span>
+  {{- with .Next }}<a class="lp-btn" href="{{ .URL }}" rel="next">mais antigos →</a>{{ else }}<span></span>{{ end }}
+</nav>
+{{- end }}

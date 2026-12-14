@@ -1,0 +1,34 @@
+{{ define "main" }}
+{{- $memes := where site.RegularPages "Section" "memes" -}}
+{{- $pager := .Paginate $memes -}}
+
+{{- if eq $pager.PageNumber 1 }}
+<div class="lp-wrap">
+  {{ partial "ticker.html" (first site.Params.tickerCount $memes) }}
+
+  {{- $featured := where $memes "Params.featured" true }}
+  {{- if not $featured }}{{ $featured = $memes }}{{ end }}
+  {{ partial "slider.html" (first site.Params.sliderCount $featured) }}
+
+  {{- $videos := where $memes "Params.kind" "in" (slice "video" "youtube") }}
+  {{- with first site.Params.videoCount $videos }}
+  <section class="lp-videos">
+    {{ partial "section-title.html" (dict "title" "vídeos") }}
+    <div class="lp-videos__row">
+      {{- range . }}{{ partial "card.html" . }}{{ end }}
+    </div>
+  </section>
+  {{- end }}
+</div>
+{{- end }}
+
+<div class="lp-wrap lp-layout">
+  <section class="lp-layout__main">
+    {{- if $pager.Pages }}
+    {{ partial "section-title.html" (dict "title" (cond (eq $pager.PageNumber 1) "mais recentes" (printf "página %d" $pager.PageNumber))) }}
+    {{- end }}
+    {{ partial "masonry.html" $pager }}
+  </section>
+  {{ partial "sidebar.html" . }}
+</div>
+{{ end }}

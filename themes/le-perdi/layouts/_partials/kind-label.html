@@ -1,0 +1,5 @@
+{{- $labels := dict "image" "" "loop" "GIF" "video" "VÍDEO" "youtube" "VÍDEO" -}}
+{{- $k := .Params.kind | default "image" -}}
+{{- $label := index $labels $k -}}
+{{- if and (eq $k "image") (strings.HasSuffix (lower (.Params.media | default "")) ".gif") }}{{ $label = "GIF" }}{{ end -}}
+{{- return $label -}}

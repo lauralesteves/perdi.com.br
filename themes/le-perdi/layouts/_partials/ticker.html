@@ -1,0 +1,15 @@
+{{- /* "bombando agora": latest titles scrolling. Context: page list */ -}}
+{{- with . }}
+<div class="lp-ticker" aria-label="bombando agora">
+  <span class="lp-ticker__label">bombando agora</span>
+  <div class="lp-ticker__track">
+    {{- /* The list is rendered twice so the CSS loop has no gap; the copy is hidden from screen readers. */}}
+    <ul class="lp-ticker__list">
+      {{- range . }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}
+    </ul>
+    <ul class="lp-ticker__list" aria-hidden="true">
+      {{- range . }}<li><a href="{{ .RelPermalink }}" tabindex="-1">{{ .Title }}</a></li>{{ end }}
+    </ul>
+  </div>
+</div>
+{{- end }}

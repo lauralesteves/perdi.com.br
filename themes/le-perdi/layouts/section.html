@@ -1,0 +1,11 @@
+{{ define "main" }}
+<div class="lp-wrap lp-pagehead">
+  <h1>todos os memes</h1>
+</div>
+<div class="lp-wrap lp-layout">
+  <section class="lp-layout__main">
+    {{ partial "masonry.html" (.Paginate .Pages) }}
+  </section>
+  {{ partial "sidebar.html" . }}
+</div>
+{{ end }}

@@ -1,0 +1,43 @@
+{{- /* 404: full width, no sidebar. Cloudflare Pages serves /404.html with status 404.
+       The memes below are the latest ones (works without JS); le-perdi.js swaps them for random ones. */ -}}
+{{ define "main" }}
+<div class="lp-wrap lp-lost">
+  <section class="lp-lost__hero" aria-labelledby="lp-lost-title">
+    <div class="lp-lost__big" aria-hidden="true">
+      <span>4</span>
+      <span class="lp-lost__drop" data-lost-drop>
+        <img src="{{ "images/gota.png" | relURL }}" alt="" width="385" height="512">
+        <span class="lp-lost__q lp-lost__q--1">?</span>
+        <span class="lp-lost__q lp-lost__q--2">?</span>
+        <span class="lp-lost__q lp-lost__q--3">?</span>
+      </span>
+      <span>4</span>
+    </div>
+    <span class="lp-lost__shadow" aria-hidden="true"></span>
+
+    <p class="lp-lost__kicker">erro 404 · página não encontrada</p>
+    <h1 id="lp-lost-title">Essa página se perdeu. Igual você.</h1>
+    <p class="lp-lost__text">A gente procurou atrás do sofá, no grupo da família e no fundo da galeria. Nada. Ou o link tá errado, ou a página foi comprar pão e não voltou.</p>
+    <p class="lp-lost__path" data-lost-path hidden><code></code> não existe nem no multiverso.</p>
+
+    <p class="lp-lost__actions">
+      <button class="lp-btn lp-btn--grad" type="button" data-random>me perdi de novo 🎲</button>
+      <a class="lp-btn" href="{{ "/" | relURL }}">voltar pro início</a>
+    </p>
+  </section>
+
+  {{- with first 4 (where site.RegularPages "Section" "memes") }}
+  <section class="lp-lost__more">
+    {{ partial "section-title.html" (dict "title" "já que tá perdido, perde tempo com isso") }}
+    <ul class="lp-lost__memes" data-lost-memes>
+      {{- range . }}
+      <li><a href="{{ .RelPermalink }}">
+        <span class="lp-lost__thumb">{{ with partial "thumb.html" . }}<img src="{{ . }}" alt="" loading="lazy" decoding="async">{{ else }}<span class="lp-rank__ph">▶</span>{{ end }}</span>
+        <span class="lp-lost__title">{{ .Title }}</span>
+      </a></li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+</div>
+{{ end }}

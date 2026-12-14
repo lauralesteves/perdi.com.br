@@ -1,0 +1,5 @@
+{{- /* Context: dict "title" <string> "href" <string, optional> */ -}}
+<div class="lp-sec-title">
+  <h2>{{ .title }}</h2>
+  {{- with .href }}<a href="{{ . }}">ver mais →</a>{{ end }}
+</div>

@@ -1,0 +1,21 @@
+{{- /* The meme itself. Context: dict "page" <Page> "eager" <bool> "single" <bool> */ -}}
+{{- $p := .page -}}
+{{- $kind := $p.Params.kind | default "image" -}}
+{{- $w := $p.Params.width -}}
+{{- $h := $p.Params.height -}}
+{{- $src := partial "media-url.html" $p.Params.media -}}
+{{- $poster := partial "media-url.html" $p.Params.poster -}}
+{{- if eq $kind "loop" }}
+<video src="{{ $src }}"{{ with $poster }} poster="{{ . }}"{{ end }}{{ with $w }} width="{{ . }}"{{ end }}{{ with $h }} height="{{ . }}"{{ end }} muted loop playsinline preload="metadata" data-loop aria-label="{{ $p.Title }}"></video>
+{{- else if eq $kind "video" }}
+<video src="{{ $src }}"{{ with $poster }} poster="{{ . }}"{{ end }}{{ with $w }} width="{{ . }}"{{ end }}{{ with $h }} height="{{ . }}"{{ end }} controls playsinline preload="{{ if .single }}metadata{{ else }}none{{ end }}" aria-label="{{ $p.Title }}"></video>
+{{- else if eq $kind "youtube" }}
+  {{- if .single }}
+<iframe class="lp-yt" src="https://www.youtube-nocookie.com/embed/{{ $p.Params.youtube }}" title="{{ $p.Title }}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  {{- else }}
+<img src="https://i.ytimg.com/vi/{{ $p.Params.youtube }}/hqdefault.jpg" alt="{{ $p.Title }}" width="480" height="360" loading="lazy" decoding="async">
+<span class="lp-play" aria-hidden="true">▶</span>
+  {{- end }}
+{{- else }}
+<img src="{{ $src }}" alt="{{ $p.Title }}"{{ with $w }} width="{{ . }}"{{ end }}{{ with $h }} height="{{ . }}"{{ end }} loading="{{ if .eager }}eager{{ else }}lazy{{ end }}" decoding="async">
+{{- end }}

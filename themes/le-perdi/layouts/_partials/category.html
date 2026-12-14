@@ -1,0 +1,4 @@
+{{- /* The category link of a meme (first category, else first tag). Context: Page */ -}}
+{{- with first 1 (.GetTerms "categorias") }}{{ range . }}<a class="lp-cat" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+{{- else }}{{ with first 1 (.GetTerms "tags") }}{{ range . }}<a class="lp-cat" href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}{{ end }}
+{{- end -}}

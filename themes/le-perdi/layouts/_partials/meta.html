@@ -1,0 +1,38 @@
+{{- $desc := site.Params.description -}}
+{{- if .IsPage }}{{ with .Plain }}{{ $desc = . | truncate 160 }}{{ end }}{{ end -}}
+{{- $image := "" -}}
+{{- with site.Params.ogImage }}{{ $image = . | absURL }}{{ end -}}
+{{- if .IsPage -}}
+  {{- with .Params.poster }}{{ $image = partial "media-url.html" . | absURL }}{{ else }}{{ if eq .Params.kind "image" }}{{ $image = partial "media-url.html" .Params.media | absURL }}{{ end }}{{ end -}}
+{{- end -}}
+{{- $is404 := eq .Kind "404" -}}
+{{- if $is404 }}{{ $desc = "Essa página se perdeu. Igual você." }}{{ end -}}
+<meta name="description" content="{{ $desc }}">
+{{- if $is404 }}
+<meta name="robots" content="noindex">
+{{- else }}
+{{- with .Params.robots }}
+<meta name="robots" content="{{ . }}">
+{{- end }}
+<link rel="canonical" href="{{ .Permalink }}">
+{{- end }}
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else if $is404 }}página perdida{{ else }}{{ .Title }}{{ end }}">
+<meta property="og:description" content="{{ $desc }}">
+{{- if not $is404 }}
+<meta property="og:url" content="{{ .Permalink }}">
+{{- end }}
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+{{- with $image }}
+<meta property="og:image" content="{{ . }}">
+<meta name="twitter:card" content="summary_large_image">
+{{- else }}
+<meta name="twitter:card" content="summary">
+{{- end }}
+{{- if and .IsPage (in (slice "loop" "video") .Params.kind) }}
+<meta property="og:video" content="{{ partial "media-url.html" .Params.media | absURL }}">
+<meta property="og:video:type" content="video/mp4">
+{{- with .Params.width }}<meta property="og:video:width" content="{{ . }}">{{ end }}
+{{- with .Params.height }}<meta property="og:video:height" content="{{ . }}">{{ end }}
+{{- end }}
