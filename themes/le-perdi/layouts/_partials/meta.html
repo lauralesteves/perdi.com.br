@@ -16,6 +16,14 @@
 {{- end }}
 <link rel="canonical" href="{{ .Permalink }}">
 {{- end }}
+{{- if .IsHome }}
+{{- with site.Params.googleSiteVerification }}
+<meta name="google-site-verification" content="{{ . }}">
+{{- end }}
+{{- with site.Params.bingSiteVerification }}
+<meta name="msvalidate.01" content="{{ . }}">
+{{- end }}
+{{- end }}
 <meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else if $is404 }}página perdida{{ else }}{{ .Title }}{{ end }}">
