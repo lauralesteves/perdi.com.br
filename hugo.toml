@@ -25,9 +25,9 @@ capitalizeListTitles = false
   # Umami (umami.lauraesteves.com): only loaded in production builds, and only counts on perdi.com.br
   umamiScript = 'https://umami.lauraesteves.com/script.js'
   umamiWebsiteId = '3ff0569a-31aa-4c3a-af76-4111f75846a7'
-  # Search consoles: ownership meta tags on the home page. Keep them, removing one drops the verification.
+  # Google Search Console: ownership meta tag on the home page. Keep it, removing it drops the verification.
+  # Bing uses static/BingSiteAuth.xml: it can't read the meta tag once --minify strips the attribute quotes.
   googleSiteVerification = 'DSBqawQ3mefjWtj5CCy_xwBP3hDxFAGTZldzyyuNO9I'
-  bingSiteVerification = '9F889C7EFACC630BDF4A3848F0B2719E'
 
 [menus]
   [[menus.main]]
